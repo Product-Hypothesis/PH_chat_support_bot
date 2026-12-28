@@ -1,0 +1,39 @@
+[project]
+name = "ph-chat-support-bot"
+version = "0.1.0"
+description = "仲間内の Discord サーバー向けサポート Bot"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "discord.py>=2.7,<2.8",
+    "PyYAML>=6.0,<7",
+    "pydantic>=2.9,<3",
+    "tzdata>=2024.1",
+    "anthropic>=2.8,<3",
+    "jpholiday>=1.0.3,<2",
+    "pillow>=13,<14",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.format]
+exclude = ["*.md"]  # 新しい版は .md の中の Python のコードも整形する（CH-101）
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

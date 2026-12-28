@@ -1,0 +1,101 @@
+# 導入用の設定。config/settings.yaml に写してから書き換える（手順は docs/setup.md）。
+#
+# 初めに書き換えるのは「★」の 5 か所だけ。ほかはこのままで動く。
+# ・Discord の ID と時刻は、必ず引用符で囲む。
+# ・書き換えたら `docker compose run --rm bot python -m app.check_settings` で確かめる。
+# ・動いている Bot には、`docker compose restart` で反映する。
+
+guild_id: "100000000000000001"                  # ★ サーバーの ID
+timezone: Asia/Tokyo
+timezone_label: 日本時間
+admin_role_ids: ["100000000000000002"]          # ★ 運営の役職（ロール）の ID
+guide_channel_id: "100000000000000003"          # ★ 案内を置くチャンネル
+admin_log_channel_id: "100000000000000004"      # ★ 運営ログのチャンネル（運営だけが見られるようにする）
+mention_channels: []                            # @Bot で話しかけられるチャンネル。空なら全部
+
+conversation:
+  idle_timeout: 30m
+  max_turns: 20
+
+support:
+  handoff_channel_id: "100000000000000005"      # ★ ［運営に相談］の届け先（運営だけが見られるようにする）
+  mention_admin_role: false                     # true なら、届いたときに運営の役職に知らせる
+  contact_text: "運営の方に声をかけてください"
+  max_steps: 8
+
+# 活動（ゲームや集まり）。募集と案内の単位。空のままでも起動できる。
+# 足すときは、次の「activities: []」の行を消し、その下の例の行の先頭の「# 」を外して書き換える。
+# 2 つ目からは「- id:」のまとまりを下に続ける。
+activities: []
+# activities:
+#   - id: game-a                                  # 英小文字・数字・ハイフン。ほかの活動と重ねない
+#     name: ゲームA
+#     description: 毎週末のゲームAの集まり
+#     keywords: [ゲームA, げーむえー]             # その活動だけに当てはまる言葉
+#     channel_ids: ["100000000000000006"]         # 案内で示すチャンネル
+#     forum_channel_id: "100000000000000007"      # 募集の投稿先のフォーラム
+#     forum_tag_ids: []                           # フォーラムがタグ必須のときに、タグの ID
+#     target_role_ids: ["100000000000000008"]     # 回答してほしい人の役職
+#     extra_target_role_ids: []                   # 募集のときに足して選べる役職
+#     organizer_role_ids: ["100000000000000009"]  # 募集を作れる人の役職
+#     template: null                              # 募集の本文の型。null なら組み込みの型
+#     next_step: "募集投稿の［回答する］を押してください"
+
+schedule:
+  max_slots: 10                                 # 1 つの募集の候補日の数の上限
+  default_deadline_time: "23:59"
+  time_choices: ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00",
+                 "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00", "23:30"]
+  default_time: "21:00"
+  date_horizon: 365
+  reminder_offsets: [24h]                       # まだ答えていない人へのお知らせ（締切の何時間前か）
+  event_reminder_offsets: [1h]                  # 参加する人への、開催前のお知らせ。[] で送らない
+  unconfirmed_alert_after: 3d
+  accept_non_target: true                       # 対象でない人の回答も受け付けるか
+  accept_late: false                            # 締切の後の回答も受け付けるか
+  show_respondent_names: true                   # パネルに名前とアイコンを出すか。false なら人数だけ
+  notify_on_confirm: true                       # 開催日が決まったときに知らせるか
+
+scheduler:
+  interval: 30s
+  grace_period: 2h
+
+manuals:
+  top_k: 6
+  default_visibility: public
+  send_to_ai: true
+
+# AI（Claude）。使うと費用がかかる。始める前に docs/ai.md を読む。
+ai:
+  enabled: false
+  model: claude-sonnet-5-6
+  send_member_names: true                       # 今は使っていない（項目は消さない）
+  cache_ttl: 5m
+  effort: high
+  max_tokens: 16000
+  timeout_seconds: 180
+  max_retries: 2
+  max_tool_calls: 6
+  proposal_ttl: 30m
+  daily_user_limit: 30                          # 1 人が 1 日に使える回数
+  user_cooldown_seconds: 10
+  monthly_budget_usd: 10                        # 1 か月の上限（米ドル。概算）
+  prices:                                       # 100 万トークンあたりの米ドル。変わったら直す（2026-12-25 に確認）
+    claude-opus-5-5:   {input: 4.00, output: 20.00, cache_read: 0.20, cache_write: 5.00}
+    claude-sonnet-5-5: {input: 2.00, output: 10.00, cache_read: 0.10, cache_write: 2.50}
+    claude-opus-5-6:   {input: 4.00, output: 20.00, cache_read: 0.20, cache_write: 5.00}
+    claude-sonnet-5-6: {input: 2.00, output: 10.00, cache_read: 0.10, cache_write: 2.50}
+    claude-haiku-5-5:  {input: 0.10, output: 0.50, cache_read: 0.01, cache_write: 0.125}
+
+# 記録を残す期間。変えたら、プライバシーポリシーの表も直す。
+retention:
+  conversations: 30d
+  proposals: 30d
+  events: 365d
+  support_requests: 365d
+  action_log: 365d
+  ai_usage: 400d
+
+backup:
+  time: "04:00"
+  generations: 14

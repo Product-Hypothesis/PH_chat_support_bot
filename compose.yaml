@@ -1,0 +1,35 @@
+# PH_chat_support_bot（仕様 .plan/09_architecture_ops.md §8・§11.5）
+# NAS 上の配置（例）：
+#   <BOT_HOST_DIR>/config    設定（読み取り専用でマウント）
+#   <BOT_HOST_DIR>/manuals   マニュアル（読み取り専用でマウント）
+#   <BOT_HOST_DIR>/data      DB・ログ・状態（ローカルのボリューム。SMB/NFS 越しにしない）
+#   <BOT_HOST_DIR>/backups   バックアップ
+#   <BOT_HOST_DIR>/secrets/bot.env  秘密（.env.example の書式。管理者だけが読める権限にする）
+services:
+  bot:
+    build: .
+    image: ph_chat_support_bot:latest
+    container_name: ph_chat_support_bot
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s
+    user: "${BOT_UID:-1000}:${BOT_GID:-1000}"
+    env_file:
+      - ${BOT_HOST_DIR:-.}/secrets/bot.env
+    volumes:
+      - ${BOT_HOST_DIR:-.}/config:/app/config:ro
+      - ${BOT_HOST_DIR:-.}/manuals:/app/manuals:ro
+      - ${BOT_HOST_DIR:-.}/data:/app/data
+      - ${BOT_HOST_DIR:-.}/backups:/app/backups
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

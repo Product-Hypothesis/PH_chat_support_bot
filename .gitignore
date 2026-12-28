@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# 秘密情報（トークン・APIキー）
+.env
+.env.*
+!.env.example
+secrets/
+
+# 実行時データ（NAS の永続領域に置く。リポジトリへ入れない）
+data/
+backups/
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+logs/
+
+# エディタ・OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Claude Code のローカル設定
+.claude/settings.local.json
+.claude/worktrees/
+
+# 本物の設定（ID を含む）。例は config/settings.example.yaml
+config/settings.yaml
